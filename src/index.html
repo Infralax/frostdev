@@ -1,0 +1,1255 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Terax - The AI-native terminal</title>
+    <!-- Google Fonts: Inter and Geist Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+
+  <body>
+    <!-- Custom Windows Titlebar -->
+    <div class="titlebar">
+      <div class="titlebar-left" data-tauri-drag-region>
+        <span class="sidebar-toggle" id="agent-sidebar-toggle" title="Toggle Sidebar">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><line x1="9" y1="3" x2="9" y2="21"></line></svg>
+        </span>
+        <div class="titlebar-menu" data-tauri-drag-region>
+          <div class="titlebar-menu-item" id="file-menu-btn">
+            File
+            <div class="dropdown-menu" id="file-dropdown">
+              <div class="dropdown-item" id="menu-new-file">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>
+                <span class="di-label">New File</span>
+                <span class="di-shortcut">Ctrl+N</span>
+              </div>
+              <div class="dropdown-item" id="menu-open-folder">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>
+                <span class="di-label">Open Folder</span>
+                <span class="di-shortcut">Ctrl+O</span>
+              </div>
+              <div class="dropdown-item" id="menu-open-file">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="12" y1="18" x2="12" y2="12"></line><line x1="9" y1="15" x2="15" y2="15"></line></svg>
+                <span class="di-label">Open File</span>
+                <span class="di-shortcut">Ctrl+P</span>
+              </div>
+              <div class="dropdown-divider"></div>
+              <div class="dropdown-item disabled" id="menu-save">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path><polyline points="17 21 17 13 7 13 7 21"></polyline><polyline points="7 3 7 8 15 8"></polyline></svg>
+                <span class="di-label">Save</span>
+                <span class="di-shortcut">Ctrl+S</span>
+              </div>
+              <div class="dropdown-divider"></div>
+              <div class="dropdown-item" id="menu-exit">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
+                <span class="di-label">Exit</span>
+                <span class="di-shortcut">Alt+F4</span>
+              </div>
+            </div>
+          </div>
+          <div class="titlebar-menu-item" id="window-menu-btn">Window</div>
+          <div class="titlebar-menu-item" id="terminal-menu-btn">Terminal</div>
+          <div class="titlebar-menu-item" id="help-menu-btn">Help</div>
+        </div>
+      </div>
+      <div class="titlebar-center" data-tauri-drag-region>
+        <div class="mode-toggle">
+          <button class="mode-btn active">Agent</button>
+          <button class="mode-btn">Editor</button>
+        </div>
+      </div>
+      <div class="titlebar-right">
+        <button id="temp-split-toggle" style="margin-right: 8px; font-size: 11px; padding: 4px 8px; background: rgba(99,102,241,0.25); border: 1px solid rgba(99,102,241,0.45); border-radius: 6px; color: #a5b4fc; cursor: pointer; transition: all 0.2s;">
+          Toggle Split View
+        </button>
+        <div class="theme-toggle-pill" id="theme-toggle" title="Toggle Theme">
+          <!-- Sun icon — shown in dark mode -->
+          <svg class="theme-icon-sun" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="4"/>
+            <line x1="12" y1="2" x2="12" y2="4"/>
+            <line x1="12" y1="20" x2="12" y2="22"/>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/>
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+            <line x1="2" y1="12" x2="4" y2="12"/>
+            <line x1="20" y1="12" x2="22" y2="12"/>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/>
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+          </svg>
+          <!-- Moon icon — shown in light mode -->
+          <svg class="theme-icon-moon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none;">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+          </svg>
+          <span class="theme-toggle-label">Theme</span>
+        </div>
+        <div class="titlebar-button" id="titlebar-minimize">
+          <svg width="11" height="11" viewBox="0 0 11 11" fill="none" stroke="currentColor" stroke-width="1.5"><line x1="1" y1="5.5" x2="10" y2="5.5"/></svg>
+        </div>
+        <div class="titlebar-button" id="titlebar-maximize">
+          <svg width="11" height="11" viewBox="0 0 11 11" fill="none" stroke="currentColor" stroke-width="1.2"><rect x="1.5" y="1.5" width="8" height="8"/></svg>
+        </div>
+        <div class="titlebar-button titlebar-close" id="titlebar-close">
+          <svg width="11" height="11" viewBox="0 0 11 11" fill="none" stroke="currentColor" stroke-width="1.2"><line x1="1.5" y1="1.5" x2="9.5" y2="9.5"/><line x1="9.5" y1="1.5" x2="1.5" y2="9.5"/></svg>
+        </div>
+      </div>
+    </div>
+
+    <!-- Full screen locked WebGL Background waves -->
+    <div class="background-container">
+      <canvas id="bg-canvas"></canvas>
+      <div class="bg-overlay-grid"></div>
+      <div class="bg-overlay-top"></div>
+      <div class="bg-overlay-bottom"></div>
+      <div class="bg-overlay-radial"></div>
+    </div>
+
+    <!-- Scrollable main page content -->
+    <div id="deploy-modal" class="deploy-modal" style="display:none;">
+      <div class="deploy-modal-card">
+        <div class="deploy-modal-spinner"></div>
+        <h2 id="deploy-modal-title">Deploying your website…</h2>
+        <p id="deploy-modal-message">Please wait. Your preview link will be generated shortly.</p>
+        <a id="deploy-preview-link" target="_blank" rel="noopener" style="display:none;"></a>
+        <button id="deploy-modal-close" class="deploy-modal-close" style="display:none;">Done</button>
+      </div>
+    </div>
+    <div class="page-wrapper">
+      <!-- Removed Site Header -->
+
+      <!-- Main Stage Container -->
+      <main class="main-content">
+        <!-- Hero Section (Agent View) -->
+        <section id="agent-view" class="view-panel active">
+          <div class="agent-container home-without-sidebar">
+            <!-- Sidebar -->
+            <aside class="agent-sidebar" id="agent-sidebar">
+              <div class="sidebar-top">
+                <div class="sidebar-brand">
+                  <span class="brand-text"><strong>Frost</strong> AI Studio</span>
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                </div>
+
+                <div class="sidebar-section">
+                  <div class="sidebar-section-title">EXPLORE</div>
+                  <ul class="sidebar-nav-list">
+                    <li class="sidebar-nav-item" id="nav-home">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+                      Home
+                    </li>
+                    <li class="sidebar-nav-item active" id="nav-history">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+                      History
+                    </li>
+                  </ul>
+                </div>
+
+                <div class="sidebar-section">
+                  <div class="sidebar-section-title">BUILD</div>
+                  <ul class="sidebar-nav-list">
+                    <li class="sidebar-nav-item">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                      New app
+                    </li>
+                    <li class="sidebar-nav-item">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+                      My apps
+                    </li>
+                    <li class="sidebar-nav-item">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>
+                      Gallery
+                    </li>
+                  </ul>
+                </div>
+
+                <div class="sidebar-section">
+                  <div class="sidebar-section-title">MANAGE</div>
+                  <ul class="sidebar-nav-list">
+                    <li class="sidebar-nav-item">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 16 16 12 12 8"></polyline><line x1="8" y1="12" x2="16" y2="12"></line></svg>
+                      Dashboard
+                      <svg class="item-arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"></polyline></svg>
+                    </li>
+                    <li class="sidebar-nav-item">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>
+                      Documentation
+                      <svg class="item-arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="7" y1="17" x2="17" y2="7"></line><polyline points="7 7 17 7 17 17"></polyline></svg>
+                    </li>
+                  </ul>
+                </div>
+              </div>
+
+              <div class="sidebar-bottom">
+                <div class="sidebar-controls">
+                  <button class="control-btn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg></button>
+                  <button class="control-btn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg></button>
+                  <button class="control-btn" id="browser-open-btn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg></button>
+                  <button class="control-btn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"></path></svg></button>
+                </div>
+                <div class="user-profile">
+                  <div class="user-avatar">
+                    <img src="https://ui-avatars.com/api/?name=F+A&background=random&color=fff" alt="User">
+                  </div>
+                  <div class="user-info">
+                    <span class="user-email">princ...@gma...</span>
+                    <span class="user-badge">PRO</span>
+                  </div>
+                </div>
+              </div>
+            </aside>
+
+            <!-- Main Agent Area -->
+            <div class="agent-main hero-section">
+              <!-- Hero Layout (shown by default) -->
+              <div class="agent-hero-layout" id="agent-hero-layout" style="width: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center;">
+                <!-- Hero Headline -->
+                <h1 class="hero-title">
+                  <span class="title-light">Bring Your Thoughts</span>
+                  <br />
+                  <span class="typing-text" id="typing-target">To Reality.</span>
+                </h1>
+
+                <!-- Chatbox UI -->
+                <div class="chat-container">
+                  <div class="chat-input-wrapper">
+                    <div class="chat-gradient-border"></div>
+                    <div class="chat-inner-bg">
+                      <textarea class="chat-input" placeholder="Describe an app and let Frost do the rest" rows="1"></textarea>
+                      <input type="file" id="main-chat-file-input" accept="image/*,application/pdf" multiple style="display:none;">
+                      <div id="main-chat-attachments-preview" style="display:flex; gap:8px; padding:0 12px; margin-bottom:8px; flex-wrap:wrap;"></div>
+                      <div class="chat-actions">
+                        <div class="chat-actions-left">
+                          <button class="chat-icon-btn" aria-label="Voice input">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"></path><path d="M19 10v2a7 7 0 0 1-14 0v-2"></path><line x1="12" y1="19" x2="12" y2="22"></line></svg>
+                          </button>
+                          <button class="chat-icon-btn" aria-label="Add attachment">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="16"></line><line x1="8" y1="12" x2="16" y2="12"></line></svg>
+                          </button>
+                        </div>
+                        <div class="chat-actions-right">
+                          <button class="chat-lucky-btn">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M21 11h-3.5L16 7.5l-1.5 3.5H11v1.5h3.5l1.5 3.5l1.5-3.5H21V11zM10.5 4.5l-2-4.5l-2 4.5H2v2h4.5l2 4.5l2-4.5H15v-2h-4.5zM15 15l-1.5 3.5l-3.5 1.5l3.5 1.5l1.5 3.5l1.5-3.5l3.5-1.5l-3.5-1.5z"></path></svg>
+                            I'm feeling lucky
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Suggestion Pills -->
+                <div class="suggestions-container">
+                  <button class="suggestion-pill">
+                    <span class="suggestion-icon" style="display:flex;align-items:center;"><svg viewBox="0 0 467.046 250.164" xmlns="http://www.w3.org/2000/svg" width="22" height="12"><path d="M293.91 212.775c-6.025 0-10.926-4.905-10.926-10.93s4.901-10.926 10.926-10.926c6.026 0 10.927 4.9 10.927 10.926s-4.901 10.93-10.927 10.93m-120.774 0c-6.025 0-10.926-4.905-10.926-10.93s4.9-10.926 10.926-10.926c6.025 0 10.926 4.9 10.926 10.926s-4.9 10.93-10.926 10.93m124.693-65.82l21.838-37.822a4.548 4.548 0 0 0-1.663-6.206 4.549 4.549 0 0 0-6.206 1.663l-22.111 38.3c-16.91-7.716-35.9-12.015-56.164-12.015-20.264 0-39.254 4.299-56.163 12.015l-22.112-38.3a4.549 4.549 0 0 0-6.206-1.663 4.545 4.545 0 0 0-1.663 6.206l21.838 37.822c-37.499 20.395-63.146 58.358-66.898 103.209h262.408c-3.755-44.85-29.402-82.814-66.898-103.21" fill="#3ddb85"/><path d="M0 0h467.046v250.164H0z" fill="none"/></svg></span>
+                    <span>Build an Android app</span>
+                  </button>
+                  <button class="suggestion-pill">
+                    <span class="suggestion-icon" style="display:flex;align-items:center;"><svg fill="currentColor" width="16" height="16" viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg"><path d="M23.749 30.005c-0.119 0.063-0.109 0.083 0.005 0.025 0.037-0.015 0.068-0.036 0.095-0.061 0-0.021 0-0.021-0.1 0.036zM23.989 29.875c-0.057 0.047-0.057 0.047 0.011 0.016 0.036-0.021 0.068-0.041 0.068-0.047 0-0.027-0.016-0.021-0.079 0.031zM24.145 29.781c-0.057 0.047-0.057 0.047 0.011 0.016 0.037-0.021 0.068-0.043 0.068-0.048 0-0.025-0.016-0.020-0.079 0.032zM24.303 29.688c-0.057 0.047-0.057 0.047 0.009 0.015 0.037-0.020 0.068-0.041 0.068-0.047 0-0.025-0.016-0.020-0.077 0.032zM24.516 29.547c-0.109 0.073-0.147 0.12-0.047 0.068 0.067-0.041 0.181-0.131 0.161-0.131-0.043 0.016-0.079 0.043-0.115 0.063zM14.953 0.011c-0.073 0.005-0.292 0.025-0.484 0.041-4.548 0.412-8.803 2.86-11.5 6.631-1.491 2.067-2.459 4.468-2.824 6.989-0.129 0.88-0.145 1.14-0.145 2.333 0 1.192 0.016 1.448 0.145 2.328 0.871 6.011 5.147 11.057 10.943 12.927 1.043 0.333 2.136 0.563 3.381 0.704 0.484 0.052 2.577 0.052 3.061 0 2.152-0.24 3.969-0.771 5.767-1.688 0.276-0.14 0.328-0.177 0.291-0.208-0.88-1.161-1.744-2.323-2.609-3.495l-2.557-3.453-3.203-4.745c-1.068-1.588-2.14-3.172-3.229-4.744-0.011 0-0.025 2.109-0.031 4.681-0.011 4.505-0.011 4.688-0.068 4.792-0.057 0.125-0.151 0.229-0.276 0.287-0.099 0.047-0.188 0.057-0.661 0.057h-0.541l-0.141-0.088c-0.088-0.057-0.161-0.136-0.208-0.229l-0.068-0.141 0.005-6.271 0.011-6.271 0.099-0.125c0.063-0.077 0.141-0.14 0.229-0.187 0.131-0.063 0.183-0.073 0.724-0.073 0.635 0 0.74 0.025 0.907 0.208 1.296 1.932 2.588 3.869 3.859 5.812 2.079 3.152 4.917 7.453 6.312 9.563l2.537 3.839 0.125-0.083c1.219-0.813 2.328-1.781 3.285-2.885 2.016-2.308 3.324-5.147 3.767-8.177 0.129-0.88 0.145-1.141 0.145-2.333 0-1.193-0.016-1.448-0.145-2.328-0.871-6.011-5.147-11.057-10.943-12.928-1.084-0.343-2.199-0.577-3.328-0.697-0.303-0.031-2.371-0.068-2.631-0.041zM21.5 9.688c0.151 0.072 0.265 0.208 0.317 0.364 0.027 0.084 0.032 1.823 0.027 5.74l-0.011 5.624-0.989-1.52-0.995-1.521v-4.083c0-2.647 0.011-4.131 0.025-4.204 0.047-0.167 0.161-0.307 0.313-0.395 0.124-0.063 0.172-0.068 0.667-0.068 0.463 0 0.541 0.005 0.645 0.063z"/></svg></span>
+                    <span>Build a Website</span>
+                  </button>
+                  <button class="suggestion-pill">
+                    <span class="suggestion-icon" style="display:flex;align-items:center;"><svg width="16" height="16" fill="currentColor" viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid"><path d="M254.251 124.862l-10.747-6.653a145.81 145.81 0 0 0-.306-3.13l9.236-8.615a3.686 3.686 0 0 0 1.105-3.427 3.685 3.685 0 0 0-2.33-2.744l-11.807-4.415a137.355 137.355 0 0 0-.925-3.048l7.365-10.229a3.698 3.698 0 0 0-2.407-5.814l-12.45-2.025c-.484-.944-.988-1.874-1.496-2.796l5.231-11.483a3.683 3.683 0 0 0-.288-3.59 3.678 3.678 0 0 0-3.204-1.642l-12.636.44a99.848 99.848 0 0 0-1.996-2.421l2.904-12.308a3.694 3.694 0 0 0-.986-3.466 3.698 3.698 0 0 0-3.464-.986l-12.305 2.901a106.192 106.192 0 0 0-2.426-1.996l.442-12.635a3.684 3.684 0 0 0-1.64-3.205 3.693 3.693 0 0 0-3.59-.29l-11.48 5.234a133.235 133.235 0 0 0-2.796-1.5l-2.03-12.452a3.7 3.7 0 0 0-5.812-2.407l-10.236 7.365c-1.007-.32-2.02-.629-3.042-.922L155.72 4.794a3.69 3.69 0 0 0-2.745-2.336 3.707 3.707 0 0 0-3.424 1.106l-8.615 9.243a111.11 111.11 0 0 0-3.13-.306l-6.653-10.75a3.698 3.698 0 0 0-6.289 0l-6.653 10.75a110.4 110.4 0 0 0-3.133.306l-8.617-9.243a3.695 3.695 0 0 0-6.169 1.23l-4.414 11.809c-1.023.293-2.035.604-3.045.922L82.599 10.16a3.687 3.687 0 0 0-3.579-.415 3.705 3.705 0 0 0-2.235 2.822l-2.03 12.452c-.94.487-1.869.988-2.796 1.5l-11.481-5.235a3.686 3.686 0 0 0-3.588.291 3.684 3.684 0 0 0-1.642 3.205l.44 12.635a118.03 118.03 0 0 0-2.426 1.996l-12.305-2.9a3.71 3.71 0 0 0-3.466.985 3.694 3.694 0 0 0-.986 3.466l2.899 12.308c-.673.797-1.338 1.604-1.991 2.421l-12.636-.44a3.721 3.721 0 0 0-3.204 1.641 3.696 3.696 0 0 0-.291 3.59l5.234 11.484c-.509.922-1.012 1.852-1.5 2.796l-12.449 2.025a3.7 3.7 0 0 0-2.407 5.814l7.365 10.23c-.32 1.01-.631 2.024-.925 3.047l-11.808 4.415a3.702 3.702 0 0 0-1.225 6.171l9.237 8.614c-.115 1.04-.217 2.087-.305 3.131L1.75 124.862A3.695 3.695 0 0 0 0 128.007c0 1.284.663 2.473 1.751 3.143l10.748 6.653c.088 1.047.19 2.092.305 3.131l-9.238 8.617a3.697 3.697 0 0 0 1.226 6.169l11.808 4.415c.294 1.022.605 2.037.925 3.047l-7.365 10.231a3.696 3.696 0 0 0 2.41 5.812l12.447 2.025c.487.944.986 1.874 1.5 2.8l-5.235 11.48a3.691 3.691 0 0 0 .291 3.59 3.684 3.684 0 0 0 3.204 1.641l12.63-.442c.659.821 1.322 1.626 1.997 2.426l-2.899 12.31a3.682 3.682 0 0 0 .986 3.459 3.683 3.683 0 0 0 3.466.983l12.305-2.898c.8.68 1.61 1.34 2.427 1.99l-.44 12.639a3.694 3.694 0 0 0 5.229 3.492l11.481-5.231a105.49 105.49 0 0 0 2.796 1.499l2.03 12.445a3.692 3.692 0 0 0 2.235 2.825 3.706 3.706 0 0 0 3.579-.413l10.229-7.37c1.01.32 2.025.633 3.047.927l4.415 11.804a3.685 3.685 0 0 0 2.744 2.331 3.677 3.677 0 0 0 3.425-1.106l8.617-9.238c1.04.12 2.086.22 3.133.313l6.653 10.748a3.702 3.702 0 0 0 3.143 1.75 3.703 3.703 0 0 0 3.145-1.75l6.653-10.748c1.047-.093 2.092-.193 3.131-.313l8.615 9.238a3.68 3.68 0 0 0 3.424 1.106 3.69 3.69 0 0 0 2.744-2.331l4.415-11.804c1.022-.294 2.038-.607 3.048-.927l10.231 7.37a3.7 3.7 0 0 0 5.812-2.412l2.03-12.445c.939-.487 1.868-.993 2.795-1.5l11.481 5.232a3.692 3.692 0 0 0 5.23-3.492l-.44-12.638a98.76 98.76 0 0 0 2.423-1.991l12.306 2.898c1.25.294 2.56-.07 3.463-.983a3.682 3.682 0 0 0 .986-3.459l-2.898-12.31c.675-.8 1.34-1.605 1.99-2.426l12.636.442a3.681 3.681 0 0 0 3.204-1.64 3.685 3.685 0 0 0 .289-3.592l-5.232-11.478c.511-.927 1.013-1.857 1.497-2.8l12.45-2.026a3.682 3.682 0 0 0 2.822-2.236 3.696 3.696 0 0 0-.415-3.576l-7.365-10.23c.318-1.011.629-2.026.925-3.048l11.806-4.415a3.684 3.684 0 0 0 2.331-2.745 3.677 3.677 0 0 0-1.106-3.424l-9.235-8.617c.112-1.04.215-2.086.305-3.13l10.748-6.654a3.69 3.69 0 0 0 1.751-3.143c0-1.281-.66-2.472-1.749-3.145zm-71.932 89.156c-4.104-.885-6.714-4.93-5.833-9.047.878-4.112 4.92-6.729 9.023-5.844 4.104.879 6.718 4.931 5.838 9.04-.88 4.11-4.926 6.73-9.028 5.851zm-3.652-24.699a6.929 6.929 0 0 0-8.23 5.332l-3.816 17.807c-11.775 5.344-24.85 8.313-38.621 8.313-14.086 0-27.446-3.116-39.43-8.688l-3.814-17.806c-.802-3.747-4.486-6.134-8.228-5.33l-15.72 3.376a93.272 93.272 0 0 1-8.128-9.58h76.49c.865 0 1.442-.157 1.442-.945v-27.057c0-.787-.577-.944-1.443-.944H106.8v-17.15h24.195c2.208 0 11.809.63 14.878 12.902.962 3.774 3.072 16.05 4.516 19.98 1.438 4.408 7.293 13.213 13.533 13.213h38.115c.433 0 .895-.049 1.382-.137a93.92 93.92 0 0 1-8.669 10.17l-16.082-3.456zm-105.79 24.327c-4.105.886-8.146-1.731-9.029-5.843-.878-4.119 1.732-8.162 5.836-9.047 4.105-.878 8.148 1.739 9.028 5.85.878 4.11-1.734 8.16-5.836 9.04zM43.86 95.986c1.703 3.842-.03 8.345-3.867 10.045-3.837 1.705-8.328-.03-10.03-3.875-1.703-3.845.029-8.34 3.867-10.045a7.598 7.598 0 0 1 10.03 3.874zm-8.918 21.14l16.376-7.277a6.942 6.942 0 0 0 3.524-9.158l-3.372-7.626h13.264v59.788H37.973a93.7 93.7 0 0 1-3.566-25.672c0-3.398.183-6.756.535-10.056zm71.862-5.807V93.696h31.586c1.632 0 11.52 1.886 11.52 9.28 0 6.139-7.584 8.34-13.821 8.34h-29.285v.003zm114.792 15.862c0 2.338-.086 4.652-.257 6.948h-9.603c-.961 0-1.348.632-1.348 1.573v4.41c0 10.38-5.853 12.638-10.982 13.213-4.884.55-10.3-2.045-10.967-5.034-2.882-16.206-7.683-19.667-15.265-25.648 9.41-5.975 19.2-14.79 19.2-26.59 0-12.74-8.734-20.765-14.688-24.7-8.352-5.506-17.6-6.61-20.095-6.61H58.279c13.467-15.03 31.719-25.677 52.362-29.551l11.706 12.28a6.923 6.923 0 0 0 9.799.226l13.098-12.528c27.445 5.11 50.682 22.194 64.073 45.633l-8.967 20.253c-1.548 3.505.032 7.604 3.527 9.157l17.264 7.668c.298 3.065.455 6.161.455 9.3zM122.352 24.745c3.033-2.905 7.844-2.79 10.748.247 2.898 3.046 2.788 7.862-.252 10.765-3.033 2.906-7.844 2.793-10.748-.25a7.621 7.621 0 0 1 .252-10.762zm88.983 71.61a7.594 7.594 0 0 1 10.028-3.872c3.838 1.702 5.57 6.203 3.867 10.045a7.595 7.595 0 0 1-10.03 3.875c-3.833-1.703-5.565-6.2-3.865-10.048z"/></svg></span>
+                    <span>Build a Desktop application</span>
+                  </button>
+                  <button class="suggestion-pill">
+                    <span class="suggestion-icon" style="display:flex;align-items:center;"><svg xmlns="http://www.w3.org/2000/svg" height="18" viewBox="0 0 24 24" width="18" fill="currentColor"><path d="M12 3c-4.97 0-9 4.03-9 9s4.03 9 9 9c.83 0 1.5-.67 1.5-1.5 0-.39-.15-.74-.39-1.01-.23-.26-.38-.61-.38-.99 0-.83.67-1.5 1.5-1.5H16c2.76 0 5-2.24 5-5 0-4.42-4.03-8-9-8zm-5.5 9c-.83 0-1.5-.67-1.5-1.5S5.67 9 6.5 9 8 9.67 8 10.5 7.33 12 6.5 12zm3-4C8.67 8 8 7.33 8 6.5S8.67 5 9.5 5s1.5.67 1.5 1.5S10.33 8 9.5 8zm5 0c-.83 0-1.5-.67-1.5-1.5S13.67 5 14.5 5s1.5.67 1.5 1.5S15.33 8 14.5 8zm3 4c-.83 0-1.5-.67-1.5-1.5S16.67 9 17.5 9s1.5.67 1.5 1.5-.67 1.5-1.5 1.5z"/></svg></span>
+                    <span>Let's Design Something Creative</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Agent Split Screen View (shown in split-mode) -->
+              <div class="agent-split-layout" id="agent-split-layout" style="display: none;">
+                <!-- Far Left: Split View Activity Bar -->
+                <div class="agent-split-activity-bar">
+                  <div class="split-act-group top">
+                    <button class="split-act-icon active" title="Home">
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+                    </button>
+                    <button class="split-act-icon" title="Workspace">
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>
+                    </button>
+                    <button class="split-act-icon" title="Search">
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                    </button>
+                    <button class="split-act-icon" title="Node Graph">
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="18" r="3"></circle><circle cx="6" cy="6" r="3"></circle><circle cx="18" cy="6" r="3"></circle><path d="M6 9v9a3 3 0 0 0 3 3h6"></path><path d="M18 9v6"></path></svg>
+                    </button>
+                    <button class="split-act-icon" title="Browser">
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg>
+                    </button>
+                    <button class="split-act-icon" title="Console">
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2" ry="2"></rect><line x1="6" y1="8" x2="6" y2="8"></line><line x1="10" y1="8" x2="10" y2="8"></line><line x1="14" y1="8" x2="14" y2="8"></line><line x1="18" y1="8" x2="18" y2="8"></line><line x1="6" y1="12" x2="6" y2="12"></line><line x1="10" y1="12" x2="10" y2="12"></line><line x1="14" y1="12" x2="14" y2="12"></line><line x1="18" y1="12" x2="18" y2="12"></line><line x1="7" y1="16" x2="17" y2="16"></line></svg>
+                    </button>
+                  </div>
+                  <div class="split-act-group bottom">
+                    <button class="split-act-icon special" title="Send Prompts">
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
+                    </button>
+                    <button class="split-act-icon" title="Settings">
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+                    </button>
+                    <button class="split-act-icon" title="Toggle Layout">
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><line x1="9" y1="3" x2="9" y2="21"></line></svg>
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Left Side: Chat Workspace -->
+                <div class="agent-split-left">
+                  <div class="agent-chat-header">
+                    <div class="agent-model-select-wrapper" style="display: flex; gap: 6px; align-items: center;">
+                      <select id="agent-chat-model" class="agent-model-dropdown">
+                      </select>
+                      <button id="agent-add-model-btn" class="agent-key-btn" style="padding: 2px 8px; min-width: unset;" title="Add Custom Model">+</button>
+                      <input type="text" id="inline-custom-model-input" placeholder="e.g. ai21/jamba..." spellcheck="false" style="display: none; width: 140px; padding: 4px 8px; border-radius: 4px; border: 1px solid rgba(255,255,255,0.15); background: rgba(0,0,0,0.3); color: #fff; font-family: var(--font-family-mono); font-size: 11px;" />
+                    </div>
+                    <div class="agent-key-action" style="display: flex; gap: 6px; align-items: center;">
+                      <input type="password" id="inline-mesh-api-key" placeholder="Enter Mesh API Key..." spellcheck="false" style="display: none; width: 140px; padding: 4px 8px; border-radius: 4px; border: 1px solid rgba(255,255,255,0.15); background: rgba(0,0,0,0.3); color: #fff; font-family: var(--font-family-mono); font-size: 11px;" />
+                      <button id="agent-set-key-btn" class="agent-key-btn">Set Mesh Key</button>
+                    </div>
+                  </div>
+                  <div class="agent-chat-viewport" id="agent-chat-viewport">
+                    <!-- Empty State Watermark -->
+                    <div class="chat-empty-state" id="chat-empty-state">
+                      <div class="chat-empty-logo">
+                        <svg width="72" height="72" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                          <!-- Main vertical axis -->
+                          <line x1="50" y1="8" x2="50" y2="92" stroke="#6d9eeb" stroke-width="3.5" stroke-linecap="round"/>
+                          <!-- 60° axes -->
+                          <line x1="50" y1="50" x2="86" y2="29" stroke="#6d9eeb" stroke-width="3.5" stroke-linecap="round"/>
+                          <line x1="50" y1="50" x2="14" y2="71" stroke="#6d9eeb" stroke-width="3.5" stroke-linecap="round"/>
+                          <!-- 120° axes -->
+                          <line x1="50" y1="50" x2="86" y2="71" stroke="#6d9eeb" stroke-width="3.5" stroke-linecap="round"/>
+                          <line x1="50" y1="50" x2="14" y2="29" stroke="#6d9eeb" stroke-width="3.5" stroke-linecap="round"/>
+                          <!-- Top branches -->
+                          <line x1="50" y1="20" x2="40" y2="30" stroke="#6d9eeb" stroke-width="2.8" stroke-linecap="round"/>
+                          <line x1="50" y1="20" x2="60" y2="30" stroke="#6d9eeb" stroke-width="2.8" stroke-linecap="round"/>
+                          <line x1="50" y1="34" x2="43" y2="41" stroke="#6d9eeb" stroke-width="2.2" stroke-linecap="round"/>
+                          <line x1="50" y1="34" x2="57" y2="41" stroke="#6d9eeb" stroke-width="2.2" stroke-linecap="round"/>
+                          <!-- Bottom branches -->
+                          <line x1="50" y1="80" x2="40" y2="70" stroke="#6d9eeb" stroke-width="2.8" stroke-linecap="round"/>
+                          <line x1="50" y1="80" x2="60" y2="70" stroke="#6d9eeb" stroke-width="2.8" stroke-linecap="round"/>
+                          <line x1="50" y1="66" x2="43" y2="59" stroke="#6d9eeb" stroke-width="2.2" stroke-linecap="round"/>
+                          <line x1="50" y1="66" x2="57" y2="59" stroke="#6d9eeb" stroke-width="2.2" stroke-linecap="round"/>
+                          <!-- Right-upper branches -->
+                          <line x1="73" y1="36" x2="70" y2="25" stroke="#6d9eeb" stroke-width="2.8" stroke-linecap="round"/>
+                          <line x1="73" y1="36" x2="82" y2="38" stroke="#6d9eeb" stroke-width="2.8" stroke-linecap="round"/>
+                          <!-- Left-lower branches -->
+                          <line x1="27" y1="64" x2="30" y2="75" stroke="#6d9eeb" stroke-width="2.8" stroke-linecap="round"/>
+                          <line x1="27" y1="64" x2="18" y2="62" stroke="#6d9eeb" stroke-width="2.8" stroke-linecap="round"/>
+                          <!-- Right-lower branches -->
+                          <line x1="73" y1="64" x2="70" y2="75" stroke="#6d9eeb" stroke-width="2.8" stroke-linecap="round"/>
+                          <line x1="73" y1="64" x2="82" y2="62" stroke="#6d9eeb" stroke-width="2.8" stroke-linecap="round"/>
+                          <!-- Left-upper branches -->
+                          <line x1="27" y1="36" x2="30" y2="25" stroke="#6d9eeb" stroke-width="2.8" stroke-linecap="round"/>
+                          <line x1="27" y1="36" x2="18" y2="38" stroke="#6d9eeb" stroke-width="2.8" stroke-linecap="round"/>
+                          <!-- Center diamond -->
+                          <polygon points="50,42 58,50 50,58 42,50" fill="#6d9eeb" opacity="0.4"/>
+                          <polygon points="50,42 58,50 50,58 42,50" stroke="#6d9eeb" stroke-width="2" fill="none"/>
+                          <!-- Tip dots -->
+                          <circle cx="50" cy="8" r="3.5" fill="#6d9eeb"/>
+                          <circle cx="50" cy="92" r="3.5" fill="#6d9eeb"/>
+                          <circle cx="86" cy="29" r="3" fill="#6d9eeb"/>
+                          <circle cx="14" cy="71" r="3" fill="#6d9eeb"/>
+                          <circle cx="86" cy="71" r="3" fill="#6d9eeb"/>
+                          <circle cx="14" cy="29" r="3" fill="#6d9eeb"/>
+                        </svg>
+                      </div>
+                      <span class="chat-empty-title">Frost AI</span>
+                      <span class="chat-empty-subtitle">Describe what you want to build</span>
+                    </div>
+                    <!-- Prompts dynamically loaded -->
+                  </div>
+                  <div class="agent-chat-input-area">
+                    <div class="split-chat-input-wrapper">
+                      <div class="split-chat-gradient-border"></div>
+                      <div class="split-chat-inner-bg">
+                        <textarea id="agent-chat-textarea" placeholder="Describe what to build..." rows="1"></textarea>
+                        <input type="file" id="split-chat-file-input" accept="image/*,application/pdf" multiple style="display:none;">
+                        <div id="split-chat-attachments-preview" style="display:flex; gap:8px; padding:0 12px; margin-bottom:8px; flex-wrap:wrap;"></div>
+                        <div class="split-chat-actions">
+                          <div class="split-chat-actions-left">
+                            <button class="split-chat-icon-btn" aria-label="Voice input" title="Voice Input">
+                              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"></path><path d="M19 10v2a7 7 0 0 1-14 0v-2"></path><line x1="12" y1="19" x2="12" y2="22"></line></svg>
+                            </button>
+                            <button class="split-chat-icon-btn" aria-label="Add attachment" title="Attach File">
+                              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="16"></line><line x1="8" y1="12" x2="16" y2="12"></line></svg>
+                            </button>
+                          </div>
+                          <button id="agent-chat-send-btn" title="Send Message">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Right Side: Browser Viewport -->
+                <div class="agent-split-right">
+                  <div class="attached-browser">
+                    <div class="attached-browser-toolbar">
+                      <span style="color: var(--frost-text-secondary); font-size: 12px; font-weight: 500;">Live Preview</span>
+                      <div class="att-right-controls">
+                        <button id="deploy-app-btn" class="deploy-app-btn" title="Deploy application">
+                          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v14"></path><path d="m7 7 5-5 5 5"></path><path d="M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"></path></svg>
+                          Deploy
+                        </button>
+                      </div>
+                    </div>
+                    <div class="attached-browser-content" style="position: relative; overflow: hidden;">
+                      <div id="attached-webview-placeholder" style="width:100%; height:100%; background:transparent; display:flex; justify-content:center; align-items:center; flex-direction:column; gap:20px;">
+                        <iframe
+                          id="attached-preview-iframe"
+                          src="about:blank"
+                          sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-modals"
+                          allow="fullscreen"
+                          style="position:absolute; inset:0; width:100%; height:100%; border:none; display:none;"
+                        ></iframe>
+                        
+                        <!-- Waiting & Play Dashboard State -->
+                        <div id="preview-waiting-state" style="width:95%; max-width:650px; background: rgba(15, 17, 26, 0.65); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 12px; padding: 22px; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4); display: flex; flex-direction: column; gap: 15px; user-select: none;">
+                          
+                          <!-- Initial Generation View -->
+                          <div id="generation-status-view" style="display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 40px 20px; gap: 20px;">
+                            <div class="spinner" style="width: 40px; height: 40px; border: 3px solid rgba(109, 158, 235, 0.3); border-top: 3px solid #6d9eeb; border-radius: 50%; animation: spin 1s linear infinite;"></div>
+                            <style>@keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }</style>
+                            <h2 style="color: #e2e8f0; font-family: system-ui; font-size: 18px; font-weight: 600; margin: 0; text-align: center;">Agent is generating...</h2>
+                            <p style="color: #94a3b8; font-family: system-ui; font-size: 13px; text-align: center; max-width: 80%; margin: 0;">Your application preview will appear here once the build process is complete.</p>
+                            
+                            <div style="margin-top: 20px; border-top: 1px solid rgba(255, 255, 255, 0.05); padding-top: 20px; width: 100%; display: flex; flex-direction: column; align-items: center; gap: 12px;">
+                              <span style="color: #6d9eeb; font-size: 12px; font-weight: 500; font-family: system-ui;">While the agent works, you can play some retro games!</span>
+                              <button id="show-arcade-btn" style="background: rgba(109, 158, 235, 0.15); border: 1px solid rgba(109, 158, 235, 0.4); color: #6d9eeb; font-family: system-ui; font-weight: bold; font-size: 13px; padding: 10px 24px; border-radius: 6px; cursor: pointer; transition: all 0.2s ease;">Launch Arcade Playground</button>
+                            </div>
+                          </div>
+
+                          <!-- Arcade Games Grid (Hidden Initially) -->
+                          <div id="arcade-games-grid" style="display: none; flex-direction: column; gap: 15px;">
+                            <div style="border-bottom: 1px solid rgba(255, 255, 255, 0.05); padding-bottom: 12px; display: flex; justify-content: space-between; align-items: center;">
+                              <div>
+                                <span style="color: #6d9eeb; font-size: 15px; font-weight: bold; letter-spacing: 0.5px; font-family: system-ui;">Interactive Arcade Playground</span>
+                                <p style="color: #94a3b8; font-size: 11px; font-family: system-ui; margin: 5px 0 0 0; line-height: 1.4;">Select a game to play while you wait.</p>
+                              </div>
+                              <button id="hide-arcade-btn" style="background: transparent; border: 1px solid rgba(255,255,255,0.1); color: #94a3b8; padding: 4px 8px; border-radius: 4px; font-size: 11px; cursor: pointer;">Close</button>
+                            </div>
+                            
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                              <!-- Snake -->
+                              <div class="arcade-card" data-game="snake" style="background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(109, 158, 235, 0.15); border-radius: 8px; padding: 12px; display: flex; flex-direction: column; gap: 10px; cursor: pointer; transition: all 0.2s ease;">
+                                <div style="display: flex; justify-content: space-between; align-items: center;">
+                                  <div style="display: flex; align-items: center; gap: 6px;">
+                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#6d9eeb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a10 10 0 0 1 7.54 16.59l-1.39-1.39A8 8 0 1 0 12 20a8 8 0 0 0 4.15-1.15l1.39 1.39A10 10 0 1 1 12 2z"/></svg>
+                                    <span style="color: #e2e8f0; font-size: 13px; font-weight: 600; font-family: system-ui;">Retro Snake v3.0</span>
+                                  </div>
+                                  <span style="background: rgba(46, 204, 113, 0.15); color: #2ecc71; font-size: 8px; padding: 2px 6px; border-radius: 10px; font-weight: bold; font-family: monospace;">READY</span>
+                                </div>
+                                <div style="height: 125px; background: rgba(0,0,0,0.2); border-radius: 6px; display: flex; justify-content: center; align-items: center; border: 1px solid rgba(255, 255, 255, 0.08); overflow: hidden;">
+                                  <img src="./assets/snake_cover.png" style="width: 100%; height: 100%; object-fit: cover;" />
+                                </div>
+                                <button class="arcade-launch-btn" style="width: 100%; background: rgba(109, 158, 235, 0.1); border: 1px solid rgba(109, 158, 235, 0.3); color: #6d9eeb; font-size: 11px; padding: 6px; border-radius: 4px; font-family: monospace; font-weight: bold; cursor: pointer; pointer-events: none; transition: all 0.2s ease;">LAUNCH SESSION</button>
+                              </div>
+
+                              <!-- Geometry Dash -->
+                              <div class="arcade-card" data-game="geometry" style="background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(109, 158, 235, 0.15); border-radius: 8px; padding: 12px; display: flex; flex-direction: column; gap: 10px; cursor: pointer; transition: all 0.2s ease;">
+                                <div style="display: flex; justify-content: space-between; align-items: center;">
+                                  <div style="display: flex; align-items: center; gap: 6px;">
+                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#6d9eeb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 22h20L12 2z"/></svg>
+                                    <span style="color: #e2e8f0; font-size: 13px; font-weight: 600; font-family: system-ui;">Geometry Dash Lite</span>
+                                  </div>
+                                  <span style="background: rgba(46, 204, 113, 0.15); color: #2ecc71; font-size: 8px; padding: 2px 6px; border-radius: 10px; font-weight: bold; font-family: monospace;">READY</span>
+                                </div>
+                                <div style="height: 125px; background: rgba(0,0,0,0.2); border-radius: 6px; display: flex; justify-content: center; align-items: center; border: 1px solid rgba(255, 255, 255, 0.08); overflow: hidden;">
+                                  <img src="./assets/geometry_cover.png" style="width: 100%; height: 100%; object-fit: cover;" />
+                                </div>
+                                <button class="arcade-launch-btn" style="width: 100%; background: rgba(109, 158, 235, 0.1); border: 1px solid rgba(109, 158, 235, 0.3); color: #6d9eeb; font-size: 11px; padding: 6px; border-radius: 4px; font-family: monospace; font-weight: bold; cursor: pointer; pointer-events: none; transition: all 0.2s ease;">LAUNCH SESSION</button>
+                              </div>
+
+                              <!-- Brick Breaker -->
+                              <div class="arcade-card" data-game="bricks" style="background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(109, 158, 235, 0.15); border-radius: 8px; padding: 12px; display: flex; flex-direction: column; gap: 10px; cursor: pointer; transition: all 0.2s ease;">
+                                <div style="display: flex; justify-content: space-between; align-items: center;">
+                                  <div style="display: flex; align-items: center; gap: 6px;">
+                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#6d9eeb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="6" rx="1"/><rect x="3" y="11" width="18" height="6" rx="1"/></svg>
+                                    <span style="color: #e2e8f0; font-size: 13px; font-weight: 600; font-family: system-ui;">Cyber Brick Breaker</span>
+                                  </div>
+                                  <span style="background: rgba(46, 204, 113, 0.15); color: #2ecc71; font-size: 8px; padding: 2px 6px; border-radius: 10px; font-weight: bold; font-family: monospace;">READY</span>
+                                </div>
+                                <div style="height: 125px; background: rgba(0,0,0,0.2); border-radius: 6px; display: flex; justify-content: center; align-items: center; border: 1px solid rgba(255, 255, 255, 0.08); overflow: hidden;">
+                                  <img src="./assets/bricks_cover.png" style="width: 100%; height: 100%; object-fit: cover;" />
+                                </div>
+                                <button class="arcade-launch-btn" style="width: 100%; background: rgba(109, 158, 235, 0.1); border: 1px solid rgba(109, 158, 235, 0.3); color: #6d9eeb; font-size: 11px; padding: 6px; border-radius: 4px; font-family: monospace; font-weight: bold; cursor: pointer; pointer-events: none; transition: all 0.2s ease;">LAUNCH SESSION</button>
+                              </div>
+
+                              <!-- Neon Pong -->
+                              <div class="arcade-card" data-game="pong" style="background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(109, 158, 235, 0.15); border-radius: 8px; padding: 12px; display: flex; flex-direction: column; gap: 10px; cursor: pointer; transition: all 0.2s ease;">
+                                <div style="display: flex; justify-content: space-between; align-items: center;">
+                                  <div style="display: flex; align-items: center; gap: 6px;">
+                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#6d9eeb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 12H4M20 12h-2M12 2v20"/></svg>
+                                    <span style="color: #e2e8f0; font-size: 13px; font-weight: 600; font-family: system-ui;">Neon Pong Arena</span>
+                                  </div>
+                                  <span style="background: rgba(46, 204, 113, 0.15); color: #2ecc71; font-size: 8px; padding: 2px 6px; border-radius: 10px; font-weight: bold; font-family: monospace;">READY</span>
+                                </div>
+                                <div style="height: 125px; background: rgba(0,0,0,0.2); border-radius: 6px; display: flex; justify-content: center; align-items: center; border: 1px solid rgba(255, 255, 255, 0.08); overflow: hidden;">
+                                  <img src="./assets/pong_cover.png" style="width: 100%; height: 100%; object-fit: cover;" />
+                                </div>
+                                <button class="arcade-launch-btn" style="width: 100%; background: rgba(109, 158, 235, 0.1); border: 1px solid rgba(109, 158, 235, 0.3); color: #6d9eeb; font-size: 11px; padding: 6px; border-radius: 4px; font-family: monospace; font-weight: bold; cursor: pointer; pointer-events: none; transition: all 0.2s ease;">LAUNCH SESSION</button>
+                              </div>
+                            </div>
+
+                            <div style="color: #94a3b8; font-size: 10.5px; font-family: system-ui; text-align: center; border-top: 1px solid rgba(255, 255, 255, 0.05); padding-top: 10px;">
+                              Tip: Press <b>ESC</b> in any active game session to return to this dashboard.
+                            </div>
+                          </div>
+                        </div>
+                        
+                        <!-- Arcade Game Area (Hidden initially) -->
+                        <div id="arcade-game-container" style="display: none; flex-direction: column; align-items: center; gap: 12px; position: relative; user-select: none;">
+                          
+                          <!-- Game Controls Instruction Modal overlay -->
+                          <div id="game-controls-overlay" style="position: absolute; top: 32px; left: 0; width: 480px; height: 480px; background: rgba(10, 11, 16, 0.95); border: 2px solid #6d9eeb; border-radius: 8px; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 18px; padding: 30px; box-sizing: border-box; z-index: 100;">
+                            <h3 id="overlay-game-title" style="color: #6d9eeb; font-family: monospace; font-size: 18px; font-weight: bold; margin: 0; text-transform: uppercase; text-shadow: 0 0 10px rgba(109,158,235,0.4);">HOW TO PLAY</h3>
+                            <div id="overlay-game-instructions" style="color: #e2e8f0; font-family: monospace; font-size: 12px; text-align: center; line-height: 1.6; max-width: 90%;">
+                              Use Arrow Keys to Move
+                            </div>
+                            
+                            <label style="display: flex; align-items: center; gap: 6px; color: #94a3b8; font-size: 11px; font-family: system-ui; cursor: pointer; margin-top: 10px;">
+                              <input type="checkbox" id="dont-show-overlay-chk" style="accent-color: #6d9eeb; width: 14px; height: 14px; cursor: pointer;">
+                              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"></path></svg>
+                              <span>Don't show this again</span>
+                            </label>
+
+                            <button id="close-controls-overlay-btn" style="background: #6d9eeb; border: none; color: #0b0f19; padding: 10px 28px; border-radius: 6px; font-family: monospace; font-weight: bold; font-size: 12px; cursor: pointer; transition: all 0.2s ease; box-shadow: 0 0 15px rgba(109, 158, 235, 0.4);">START SESSION</button>
+                          </div>
+
+                          <div style="display: flex; justify-content: space-between; align-items: center; width: 480px; background: rgba(0, 0, 0, 0.45); border: 1.5px solid rgba(255, 255, 255, 0.08); border-radius: 8px; padding: 10px 15px; box-sizing: border-box; box-shadow: 0 4px 15px rgba(0,0,0,0.3);">
+                            <div style="display: flex; flex-direction: column; gap: 3px; align-items: flex-start;">
+                              <span id="game-title-header" style="color: #82b1ff; font-family: monospace; font-size: 13px; font-weight: bold; letter-spacing: 0.5px;">ARCADE</span>
+                              <span style="color: #94a3b8; font-family: monospace; font-size: 11px; font-weight: bold;">LVL: <span id="game-level" style="color: #ff007f; margin-right: 8px;">1</span> | SCORE: <span id="game-score" style="color: #39ff14;">0</span> | HIGH: <span id="game-highscore" style="color: #6d9eeb;">0</span></span>
+                            </div>
+                            <button id="arcade-back-btn" style="background: #090a0f; border: 1.5px solid rgba(242, 92, 84, 0.5); color: #f25c54; font-size: 12px; padding: 7px 18px; border-radius: 6px; font-family: monospace; font-weight: bold; cursor: pointer; transition: all 0.2s ease; box-shadow: 0 0 10px rgba(242,92,84,0.1);">EXIT GAME</button>
+                          </div>
+                          <canvas id="arcade-canvas" width="480" height="480" style="border: 2px solid #6d9eeb; border-radius: 8px; background: #0a0b10; box-shadow: 0 0 20px rgba(109, 158, 235, 0.25);"></canvas>
+                          <div id="game-instruction-footer" style="color: rgba(109, 158, 235, 0.6); font-size: 11px; font-family: monospace; text-align: center;">
+                            Use Control Keys | Press ESC or click EXIT to return
+                          </div>
+                        </div>
+
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            
+            
+            <!-- Explore Studio Layout -->
+            <div id="explore-studio-layout" style="display: none; width: 100%; height: 100%; overflow-y: auto; padding: 40px 60px;">
+              <h2 class="explore-title" style="margin-bottom: 24px; font-size: 32px; font-weight: 300; letter-spacing: -0.5px;">Explore Frost AI Studio.</h2>
+              
+              <div class="explore-banners-carousel">
+                <!-- Banner 5 (Moved to Top) -->
+                <div class="explore-banner">
+                  <div class="banner-bg" style="background: linear-gradient(to right, rgba(0,0,0,0.7) 0%, rgba(0,0,0,0) 100%), url('./assets/gta_ai_city.jpeg') center top/cover no-repeat;"></div>
+                  <div class="banner-content">
+                    <h2 class="gta-title">GTA AI Code Battle.</h2>
+                    <p class="gta-desc"></p>
+                    <div class="banner-actions">
+                      <button class="banner-btn-gta">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" style="margin-right: 4px;"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                        PLAY NOW
+                      </button>
+                    </div>
+                  </div>
+                </div>
+
+              </div>
+              <div class="explore-vertical-banners" style="display: flex; flex-direction: column; gap: 24px; margin-top: 24px;">
+                <!-- Banner 6 -->
+                <div class="explore-banner">
+                  <div class="banner-bg" style="background-image: radial-gradient(circle at 70% 50%, rgba(180,140,40,0.6) 0%, rgba(0,0,0,0.9) 100%), url('data:image/svg+xml;utf8,<svg width=&quot;20&quot; height=&quot;20&quot; xmlns=&quot;http://www.w3.org/2000/svg&quot;><circle cx=&quot;2&quot; cy=&quot;2&quot; r=&quot;1&quot; fill=&quot;rgba(255,255,255,0.15)&quot;/></svg>');"></div>
+                  <div class="banner-content">
+                    <h2>AI Video & Image Generator.</h2>
+                    <p>Unleash your creativity with our combined multimedia engine. Generate stunning cinematic video clips and hyper-realistic images from simple text.</p>
+                    <div class="banner-actions">
+                      <button class="banner-btn-primary">Start Generating</button>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Banner 7 -->
+                <div class="explore-banner">
+                  <div class="banner-bg" style="background-image: radial-gradient(circle at 70% 50%, rgba(160,40,70,0.6) 0%, rgba(0,0,0,0.9) 100%), url('data:image/svg+xml;utf8,<svg width=&quot;20&quot; height=&quot;20&quot; xmlns=&quot;http://www.w3.org/2000/svg&quot;><circle cx=&quot;2&quot; cy=&quot;2&quot; r=&quot;1&quot; fill=&quot;rgba(255,255,255,0.15)&quot;/></svg>');"></div>
+                  <div class="banner-content">
+                    <h2>FrostCode Studio.</h2>
+                    <p>Your ultimate workspace for AI-powered development. Integrated tools for coding, designing, and deploying the next generation of applications.</p>
+                    <div class="banner-actions">
+                      <button class="banner-btn-primary">Open Studio</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            
+          </div>
+        
+            </div>
+        </section>
+
+        <!-- Editor View -->
+        <section id="editor-view" class="view-panel" style="display: none;">
+          <div class="editor-container">
+            <!-- 1. Activity Bar -->
+            <div class="editor-activity-bar">
+              <div class="activity-top">
+                <div class="activity-icon active" data-panel="home" title="Home"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg></div>
+                <div class="activity-icon" data-panel="explorer" title="Explorer"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg></div>
+                <div class="activity-icon" data-panel="search" title="Search"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg></div>
+                <div class="activity-icon" data-panel="source-control" title="Git">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="18" cy="18" r="3"/><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/>
+                    <path d="M6 9v3a3 3 0 0 0 3 3h6"/>
+                    <line x1="18" y1="9" x2="18" y2="15"/>
+                  </svg>
+                </div>
+                <div class="activity-icon" data-panel="collab" title="Browser">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="10"/>
+                    <line x1="2" y1="12" x2="22" y2="12"/>
+                    <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+                  </svg>
+                </div>
+                <div class="activity-icon" data-panel="extensions" title="Keyboard Shortcuts">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="2" y="4" width="20" height="16" rx="3"/>
+                    <path d="M6 8h.01M10 8h.01M14 8h.01M18 8h.01M8 12h.01M12 12h.01M16 12h.01M7 16h10"/>
+                  </svg>
+                </div>
+              </div>
+              <div class="activity-bottom">
+                <div class="activity-icon brand-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg></div>
+                <div class="activity-icon" id="editor-settings-btn"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg></div>
+                <div class="activity-icon" id="editor-sidebar-toggle" title="Toggle Sidebar"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><line x1="9" y1="3" x2="9" y2="21"></line></svg></div>
+              </div>
+            </div>
+
+            <!-- 2. Explorer Sidebar -->
+            <aside class="editor-sidebar-panel">
+
+              <!-- HOME PANEL -->
+              <div class="ed-sidebar-panel" id="panel-home">
+                <div class="ed-glass-block">
+                  <div class="ed-section-head">
+                    <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                    <span>HOME</span>
+                  </div>
+                </div>
+                <div class="ed-glass-block ed-workspace-block">
+                  <div class="ed-workspace">
+                    <div class="ed-home-content">
+                      <p class="ed-home-title"><strong>FrostCode</strong> Studio</p>
+                      <p class="ed-home-sub">Your AI-native code editor</p>
+                      <div class="ed-home-actions">
+                        <button class="ed-btn primary" id="home-open-folder-btn">
+                          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>
+                          Open Folder
+                        </button>
+                        <button class="ed-btn ghost" id="home-new-file-btn">
+                          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="12" y1="18" x2="12" y2="12"></line><line x1="9" y1="15" x2="15" y2="15"></line></svg>
+                          New File
+                        </button>
+                      </div>
+                      <div class="ed-home-divider"></div>
+                      <div class="ed-home-recent-header">
+                        <p class="ed-home-section-label">RECENT</p>
+                        <button class="ed-recent-clear-all" id="recent-clear-all" title="Clear all" style="display:none;">Clear all</button>
+                      </div>
+                      <div id="recent-folders-list">
+                        <div class="ed-home-recent-empty" id="recent-empty-state">
+                          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+                          <span>No recent folders</span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- EXPLORER PANEL -->
+              <div class="ed-sidebar-panel" id="panel-explorer" style="display:none;">
+                <div class="ed-glass-block">
+                  <div class="ed-section-head">
+                    <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                    <span>EXPLORER</span>
+                  </div>
+                </div>
+                <div class="ed-glass-block ed-workspace-block">
+                  <div class="ed-workspace">
+                    <div class="ed-section-head sub" style="display: flex; justify-content: space-between; align-items: center; padding-right: 8px;">
+                      <div style="display: flex; align-items: center; gap: 6px; overflow: hidden;">
+                        <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" style="flex-shrink:0;"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        <span class="explorer-folder-name" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">NO FOLDER OPENED</span>
+                      </div>
+                    </div>
+                    <div class="ed-empty">
+                      <p>You have not yet opened a folder.</p>
+                      <button class="ed-btn primary" id="explorer-open-folder-btn">Open Folder</button>
+                      <p class="ed-hint">You can clone a repository locally.</p>
+                      <button class="ed-btn ghost" id="explorer-clone-btn">Clone Repository</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- SEARCH PANEL -->
+              <div class="ed-sidebar-panel" id="panel-search" style="display:none;">
+                <div class="ed-glass-block">
+                  <div class="ed-section-head">
+                    <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                    <span>SEARCH</span>
+                  </div>
+                </div>
+                <div class="ed-glass-block ed-workspace-block">
+                  <div class="ed-workspace ed-search-panel">
+                    <div class="ed-search-input-wrap">
+                      <svg class="ed-search-icon" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                      <input
+                        class="ed-search-input"
+                        id="search-input"
+                        type="text"
+                        placeholder="Search files…"
+                        autocomplete="off"
+                        spellcheck="false"
+                      />
+                      <button class="ed-search-clear" id="search-clear" style="display:none;" title="Clear">
+                        <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                      </button>
+                    </div>
+                    <div class="ed-search-results" id="search-results">
+                      <div class="ed-search-empty" id="search-hint">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                        <span>Type to search files</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- GIT PANEL -->
+              <div class="ed-sidebar-panel" id="panel-source-control" style="display:none;">
+                <div class="ed-glass-block">
+                  <div class="ed-section-head">
+                    <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                    <span>GIT</span>
+                  </div>
+                </div>
+                <div class="ed-glass-block ed-workspace-block">
+                  <div class="ed-workspace">
+                    <div class="ed-empty">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="18" cy="18" r="3"/><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M6 9v3a3 3 0 0 0 3 3h6"/><line x1="18" y1="9" x2="18" y2="15"/></svg>
+                      <p>No git repository found.<br/>Open a folder with a .git directory.</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- BROWSER PANEL -->
+              <div class="ed-sidebar-panel" id="panel-collab" style="display:none;">
+                <div class="ed-glass-block">
+                  <div class="ed-section-head">
+                    <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                    <span>BROWSER</span>
+                  </div>
+                </div>
+                <div class="ed-glass-block ed-workspace-block">
+                  <div class="ed-workspace">
+                    <div class="ed-browser-panel">
+                      <div class="ed-browser-url-row">
+                        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+                        <input class="ed-browser-url-input" id="ed-browser-url" type="text" value="" placeholder="Enter URL." spellcheck="false"/>
+                      </div>
+                      <button class="ed-btn primary" id="ed-browser-open-btn">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 8 16 12 12 16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+                        Open in Browser
+                      </button>
+                      <div class="ed-browser-quick-links">
+                        <p class="ed-home-section-label">QUICK LINKS</p>
+                        <button class="ed-quick-link" data-url="http://localhost:3000">
+                          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect><line x1="8" y1="21" x2="16" y2="21"></line><line x1="12" y1="17" x2="12" y2="21"></line></svg>
+                          Localhost
+                        </button>
+                        <button class="ed-quick-link" data-url="https://github.com">
+                          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>
+                          GitHub
+                        </button>
+                        <button class="ed-quick-link" data-url="https://stackoverflow.com">
+                          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 17v3h12v-3"/><path d="M8 17V9"/><path d="M8 13l4-4 4 4"/></svg>
+                          Stack Overflow
+                        </button>
+                        <button class="ed-quick-link" data-url="https://developer.mozilla.org">
+                          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/></svg>
+                          MDN Docs
+                        </button>
+                        <button class="ed-quick-link" data-url="https://crates.io">
+                          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+                          crates.io
+                        </button>
+                        <button class="ed-quick-link" data-url="https://npmjs.com">
+                          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="2" width="20" height="20" rx="3"/><path d="M7 17V7h10v10h-5v-7"/></svg>
+                          npm
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- KEYBOARD SHORTCUTS PANEL -->
+              <div class="ed-sidebar-panel" id="panel-extensions" style="display:none;">
+                <div class="ed-glass-block">
+                  <div class="ed-section-head">
+                    <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                    <span>SHORTCUTS</span>
+                  </div>
+                </div>
+                <div class="ed-glass-block ed-workspace-block">
+                  <div class="ed-workspace">
+                    <div class="ed-shortcuts-list">
+                      <div class="ed-shortcut-item"><span class="ed-shortcut-action">Open Folder</span><span class="ed-shortcut-keys"><kbd>Ctrl</kbd><kbd>O</kbd></span></div>
+                      <div class="ed-shortcut-item"><span class="ed-shortcut-action">Open File</span><span class="ed-shortcut-keys"><kbd>Ctrl</kbd><kbd>P</kbd></span></div>
+                      <div class="ed-shortcut-item"><span class="ed-shortcut-action">New File</span><span class="ed-shortcut-keys"><kbd>Ctrl</kbd><kbd>N</kbd></span></div>
+                      <div class="ed-shortcut-item"><span class="ed-shortcut-action">Save File</span><span class="ed-shortcut-keys"><kbd>Ctrl</kbd><kbd>S</kbd></span></div>
+                      <div class="ed-shortcut-item"><span class="ed-shortcut-action">Toggle Terminal</span><span class="ed-shortcut-keys"><kbd>Ctrl</kbd><kbd>`</kbd></span></div>
+                      <div class="ed-shortcut-item"><span class="ed-shortcut-action">Toggle Sidebar</span><span class="ed-shortcut-keys"><kbd>Ctrl</kbd><kbd>B</kbd></span></div>
+                      <div class="ed-shortcut-item"><span class="ed-shortcut-action">Undo</span><span class="ed-shortcut-keys"><kbd>Ctrl</kbd><kbd>Z</kbd></span></div>
+                      <div class="ed-shortcut-item"><span class="ed-shortcut-action">Redo</span><span class="ed-shortcut-keys"><kbd>Ctrl</kbd><kbd>Y</kbd></span></div>
+                      <div class="ed-shortcut-item"><span class="ed-shortcut-action">Switch Theme</span><span class="ed-shortcut-keys"><kbd>Click</kbd><kbd>Theme</kbd></span></div>
+                      <div class="ed-shortcut-item"><span class="ed-shortcut-action">Close Tab</span><span class="ed-shortcut-keys"><kbd>Click</kbd><kbd>×</kbd></span></div>
+                      <div class="ed-shortcut-item"><span class="ed-shortcut-action">Agent Mode</span><span class="ed-shortcut-keys"><kbd>Click</kbd><kbd>Agent</kbd></span></div>
+                      <div class="ed-shortcut-item"><span class="ed-shortcut-action">Search Files</span><span class="ed-shortcut-keys"><kbd>Search</kbd><kbd>Icon</kbd></span></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Shared bottom sections -->
+              <div class="ed-bottom-sections">
+                <div class="ed-glass-block ed-section collapsed">
+                  <div class="ed-section-head">
+                    <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="9 18 15 12 9 6"></polyline></svg>
+                    <span>OUTLINE</span>
+                  </div>
+                </div>
+                <div class="ed-glass-block ed-section collapsed">
+                  <div class="ed-section-head">
+                    <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="9 18 15 12 9 6"></polyline></svg>
+                    <span>TIMELINE</span>
+                  </div>
+                </div>
+              </div>
+            </aside>
+
+
+            <!-- 3. Main Editor Code Area -->
+            <div class="editor-main-panel">
+              <div class="editor-tabs" id="editor-tabs">
+                <!-- Tabs injected dynamically -->
+              </div>
+              <div class="editor-breadcrumb" id="editor-breadcrumb">
+                <span class="breadcrumb-empty">No file open</span>
+                <button class="editor-bg-toggle" id="editor-bg-toggle" title="Toggle background opacity">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="4"/>
+                    <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>
+                  </svg>
+                </button>
+              </div>
+              <div class="editor-code-container" id="codemirror-container">
+                <!-- Welcome screen when no file is open -->
+                <div class="editor-welcome" id="editor-welcome">
+                  <div class="welcome-icon">
+                    <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>
+                  </div>
+                  <p class="welcome-title">Open a file to start editing</p>
+                  <p class="welcome-sub">Select a file from the explorer on the left</p>
+                </div>
+              </div>
+
+              <!-- 3b. Integrated Terminal (hidden by default) -->
+              <div class="editor-terminal" id="editor-terminal" style="display:none;">
+                <div class="terminal-titlebar" id="terminal-titlebar">
+                  <div class="terminal-tabs" id="terminal-tabs">
+                    <div class="terminal-tab active" data-term-id="1">
+                      <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
+                      <span>Frost Terminal</span>
+                    </div>
+                    <button class="terminal-new-tab-btn" id="terminal-new-tab-btn" title="New terminal">
+                      <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                    </button>
+                  </div>
+                  <div class="terminal-titlebar-actions">
+                    <button class="terminal-action-btn" id="terminal-clear-btn" title="Clear terminal">
+                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                    </button>
+                    <button class="terminal-action-btn" id="terminal-close-btn" title="Close terminal (Ctrl+`)">
+                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                    </button>
+                  </div>
+                </div>
+                <div class="terminal-input-row">
+                  <span class="terminal-prompt" id="terminal-prompt">~</span>
+                  <span class="terminal-prompt-char">❯</span>
+                  <input class="terminal-input" id="terminal-input" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="type a command…" />
+                </div>
+                <div class="terminal-output" id="terminal-output"></div>
+              </div>
+            </div>
+
+
+          </div>
+        </section>
+
+        <!-- Browser View -->
+        <section id="browser-view" class="view-panel" style="display: none;">
+          <div class="browser-container">
+            <!-- Browser Toolbar -->
+            <div class="browser-toolbar">
+              <div class="browser-nav-btns">
+                <button class="browser-nav-btn" id="browser-back" title="Back">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"></polyline></svg>
+                </button>
+                <button class="browser-nav-btn" id="browser-forward" title="Forward">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"></polyline></svg>
+                </button>
+                <button class="browser-nav-btn" id="browser-refresh" title="Refresh">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"></polyline><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg>
+                </button>
+              </div>
+              <div class="browser-url-bar">
+                <svg class="url-lock-icon" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+                <input type="text" class="browser-url-input" id="browser-url-input" value="" placeholder="Search or enter URL" spellcheck="false">
+              </div>
+              <div class="browser-action-btns">
+                <button class="browser-nav-btn" id="browser-home" title="Home">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+                </button>
+              </div>
+            </div>
+            <!-- Browser Content -->
+            <div class="browser-content">
+              <iframe id="browser-iframe" src="about:blank" sandbox="allow-scripts allow-same-origin allow-forms allow-popups" allowfullscreen></iframe>
+            </div>
+          </div>
+        </section>
+
+        <!-- Multi-Model Arena View (GTA AI Code Battle) -->
+        <section id="multi-model-view" class="view-panel gta-arena" style="display: none; flex-direction: column; width: calc(100% + 48px); margin: 0 -24px; height: 100vh; position: relative; overflow: hidden; background: #000;">
+
+          <!-- WebGL liquid background canvas -->
+          <canvas id="gta-bg-canvas" style="position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none;"></canvas>
+
+          <!-- Top Navigation Bar -->
+          <div class="gta-topbar" style="position: relative; z-index: 10; display: flex; align-items: center; justify-content: space-between; padding: 0 20px; height: 48px; background: rgba(0,0,0,0.6); backdrop-filter: blur(20px); border-bottom: 1px solid rgba(255,255,255,0.07);">
+            <!-- Left: back button -->
+            <div style="display: flex; align-items: center; gap: 6px;">
+              <button id="gta-nav-home" class="gta-nav-btn gta-nav-active">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+                Back
+              </button>
+            </div>
+
+            <!-- Center: Title -->
+            <div style="font-size: 13px; font-weight: 600; color: rgba(255,255,255,0.5); letter-spacing: 2px; text-transform: uppercase;">GTA AI Code Battle</div>
+
+            <!-- Right: Cancel Generation -->
+            <button id="gta-cancel-btn" class="gta-cancel-btn" style="display:none;">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+              Cancel Generation
+            </button>
+          </div>
+
+          <!-- 4-Pane Grid -->
+          <div class="multi-model-grid gta-grid" style="flex: 1; display: grid; grid-template-columns: repeat(4, 1fr); overflow: hidden; position: relative; z-index: 5; min-height: 0;">
+
+            <!-- Column 1: GPT-5 mini -->
+            <div class="gta-model-column" style="border-right: 1px solid rgba(255,255,255,0.07);">
+              <div class="gta-model-header">
+                <div class="gta-model-selector">
+                  <img src="https://upload.wikimedia.org/wikipedia/commons/0/04/ChatGPT_logo.svg" width="14" height="14" style="filter: brightness(0) invert(1);">
+                  <span>GPT-5 mini</span>
+                  <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                </div>
+                <div class="gta-model-status" id="gta-status-1">
+                  <span class="gta-status-dot"></span>
+                  <span class="gta-status-text">Ready</span>
+                </div>
+              </div>
+              <div class="gta-chat-area" id="model-chat-1"></div>
+            </div>
+
+            <!-- Column 2: DeepSeek Chat -->
+            <div class="gta-model-column" style="border-right: 1px solid rgba(255,255,255,0.07);">
+              <div class="gta-model-header">
+                <div class="gta-model-selector">
+                  <div style="width: 14px; height: 14px; background: #4d6bfe; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-size: 9px; font-weight: bold;">D</div>
+                  <span>DeepSeek Chat</span>
+                  <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                </div>
+                <div class="gta-model-status" id="gta-status-2">
+                  <span class="gta-status-dot"></span>
+                  <span class="gta-status-text">Ready</span>
+                </div>
+              </div>
+              <div class="gta-chat-area" id="model-chat-2"></div>
+            </div>
+
+            <!-- Column 3: Perplexity Sonar (unlocked) -->
+            <div class="gta-model-column" style="border-right: 1px solid rgba(255,255,255,0.07);">
+              <div class="gta-model-header">
+                <div class="gta-model-selector">
+                  <div style="width: 14px; height: 14px; color: #23b5d3;"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg></div>
+                  <span>Perplexity Sonar</span>
+                  <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                </div>
+                <div class="gta-model-status" id="gta-status-3">
+                  <span class="gta-status-dot"></span>
+                  <span class="gta-status-text">Ready</span>
+                </div>
+              </div>
+              <div class="gta-chat-area" id="model-chat-3"></div>
+            </div>
+
+            <!-- Column 4: Claude 3.5 (unlocked) -->
+            <div class="gta-model-column">
+              <div class="gta-model-header">
+                <div class="gta-model-selector">
+                  <div style="width: 14px; height: 14px; color: #d97757;"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="10"/></svg></div>
+                  <span>Claude 3.5</span>
+                  <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                </div>
+                <div class="gta-model-status" id="gta-status-4">
+                  <span class="gta-status-dot"></span>
+                  <span class="gta-status-text">Ready</span>
+                </div>
+              </div>
+              <div class="gta-chat-area" id="model-chat-4"></div>
+            </div>
+          </div>
+
+          <!-- Single Unified Chat Input -->
+          <div class="gta-input-bar" style="position: relative; z-index: 10;">
+            <div class="gta-input-inner">
+              <div class="gta-input-wrap">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.35)" stroke-width="2" style="flex-shrink:0;"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                <input type="text" id="multi-model-input" placeholder="Ask all models anything..." class="gta-input-field" autocomplete="off" />
+                <button id="gta-send-btn" class="gta-send-btn" aria-label="Send">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
+                </button>
+              </div>
+              <div style="display:flex; align-items:center; gap: 8px; margin-top: 8px; justify-content: center;">
+                <span style="font-size: 11px; color: rgba(255,255,255,0.25);">Broadcasts to all 4 models simultaneously</span>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+
+
+    <!-- Context Menu -->
+    <div id="frost-context-menu" class="frost-context-menu" style="display: none;">
+      <div class="ctx-item" id="ctx-copy-path">Copy Path</div>
+      <div class="ctx-item" id="ctx-copy-rel-path">Copy Relative Path</div>
+      <div class="ctx-divider"></div>
+      <div class="ctx-item danger" id="ctx-delete">Move to Recycle Bin</div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="app-toast" class="app-toast"></div>
+
+    <!-- Settings Popup -->
+    <div id="settings-overlay" style="display:none; position:fixed; inset:0; z-index:9200; background:rgba(0,0,0,0.6); backdrop-filter:blur(8px);">
+      <div class="settings-popup">
+        <div class="settings-popup-header">
+          <span class="settings-popup-title">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+            Settings
+          </span>
+          <button id="settings-close" class="help-close-btn" aria-label="Close">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
+        </div>
+        <div class="settings-body">
+
+          <!-- AI Models -->
+          <div class="settings-section">
+            <div class="settings-section-label">AI Model</div>
+            <div class="settings-row">
+              <div class="settings-model-select-wrap">
+                <select id="settings-model-dropdown" class="settings-select"></select>
+                <button id="settings-add-model-btn" class="settings-icon-btn" title="Add model">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                </button>
+                <button id="settings-remove-model-btn" class="settings-icon-btn settings-icon-btn-danger" title="Remove selected model">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                </button>
+              </div>
+            </div>
+            <div id="settings-add-model-row" class="settings-row" style="display:none;">
+              <input type="text" id="settings-model-input" class="settings-input" placeholder="e.g. openai/gpt-4o" autocomplete="off" spellcheck="false" />
+              <button id="settings-model-confirm" class="settings-confirm-btn">Add</button>
+              <button id="settings-model-cancel" class="settings-icon-btn">✕</button>
+            </div>
+            <p class="settings-hint">Model IDs from <a href="https://meshapi.ai/models" target="_blank" class="help-link">meshapi.ai/models</a> — e.g. <code class="help-code">openai/gpt-4o</code></p>
+          </div>
+
+          <!-- API Key -->
+          <div class="settings-section">
+            <div class="settings-section-label">Mesh API Key</div>
+            <div class="settings-row">
+              <input type="password" id="settings-api-key" class="settings-input" placeholder="rsk_..." autocomplete="off" spellcheck="false" />
+              <button id="settings-key-save" class="settings-confirm-btn">Save</button>
+            </div>
+            <p class="settings-hint" id="settings-key-status"></p>
+          </div>
+
+          <!-- Theme -->
+          <div class="settings-section">
+            <div class="settings-section-label">Theme</div>
+            <div class="settings-theme-row">
+              <button id="settings-theme-dark" class="settings-theme-btn active">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+                Dark
+              </button>
+              <button id="settings-theme-light" class="settings-theme-btn">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+                Light
+              </button>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- Help Popup -->
+    <div id="help-overlay" style="display:none; position:fixed; inset:0; z-index:9100; background:rgba(0,0,0,0.6); backdrop-filter:blur(8px);">
+      <div class="help-popup">
+        <div class="help-popup-header">
+          <span class="help-popup-title">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+            Getting Started with FrostCode
+          </span>
+          <button id="help-close" class="help-close-btn" aria-label="Close">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
+        </div>
+
+        <div class="help-body">
+
+          <div class="help-section">
+            <div class="help-step-num">1</div>
+            <div class="help-step-content">
+              <h3>Create a Mesh API Account</h3>
+              <p>Go to <a href="https://meshapi.ai" target="_blank" class="help-link">meshapi.ai</a> and sign up for a free account. Mesh API gives you unified access to all major AI models — GPT, Claude, Gemini, DeepSeek and more — through a single key.</p>
+            </div>
+          </div>
+
+          <div class="help-section">
+            <div class="help-step-num">2</div>
+            <div class="help-step-content">
+              <h3>Get Your API Key</h3>
+              <p>After signing in, go to your dashboard and generate an API key. It will look like <code class="help-code">rsk_...</code>. Copy it.</p>
+            </div>
+          </div>
+
+          <div class="help-section">
+            <div class="help-step-num">3</div>
+            <div class="help-step-content">
+              <h3>Pick a Model</h3>
+              <p>Browse available models at <a href="https://meshapi.ai/models" target="_blank" class="help-link">meshapi.ai/models</a>. Copy the model ID you want to use. Examples:</p>
+              <div class="help-model-list">
+                <code class="help-code">openai/gpt-4o</code>
+                <code class="help-code">anthropic/claude-opus-4</code>
+                <code class="help-code">google/gemini-2.5-flash</code>
+                <code class="help-code">deepseek/deepseek-chat</code>
+                <code class="help-code">meta/llama-3.3-70b</code>
+              </div>
+            </div>
+          </div>
+
+          <div class="help-section">
+            <div class="help-step-num">4</div>
+            <div class="help-step-content">
+              <h3>Paste Into FrostCode</h3>
+              <p>Open the <strong>Agent</strong> tab and start a conversation. In the chat header you'll see two fields:</p>
+              <ul class="help-list">
+                <li>Click <strong>+</strong> next to the model dropdown → type your model ID (e.g. <code class="help-code">openai/gpt-4o</code>) → press Enter to add it</li>
+                <li>Click <strong>Set Mesh Key</strong> → paste your <code class="help-code">rsk_...</code> API key → press Enter to save</li>
+              </ul>
+              <p>That's it. You're ready to build.</p>
+            </div>
+          </div>
+
+          <div class="help-divider"></div>
+
+          <div class="help-section">
+            <div class="help-step-num" style="background:rgba(109,158,235,0.15);color:#6d9eeb;">✦</div>
+            <div class="help-step-content">
+              <h3>What Frost AI Can Do</h3>
+              <ul class="help-list">
+                <li><strong>Build full apps</strong> — describe what you want and it writes all the files</li>
+                <li><strong>Read &amp; edit files</strong> — it reads your workspace and modifies code directly</li>
+                <li><strong>Run terminal commands</strong> — installs packages, runs builds, checks git status</li>
+                <li><strong>Web search</strong> — fetches live data, docs, and references in real time</li>
+                <li><strong>Multi-model arena</strong> — hit PLAY NOW on Explore Studio to compare 4 models side by side</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="help-divider"></div>
+
+          <div class="help-section">
+            <div class="help-step-num" style="background:rgba(248,113,113,0.12);color:#f87171;">!</div>
+            <div class="help-step-content">
+              <h3>Open a Workspace First</h3>
+              <p>Before asking Frost to build something, open a folder via <strong>File → Open Folder</strong>. Frost writes files into your active workspace — it needs a folder to work in.</p>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- History Popup -->
+    <div id="history-overlay" style="display:none; position:fixed; inset:0; z-index:9000; background:rgba(0,0,0,0.55); backdrop-filter:blur(6px);" >
+      <div id="history-popup" class="history-popup">
+        <div class="history-popup-header">
+          <span class="history-popup-title">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            Chat History
+          </span>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <button id="history-clear-all" class="history-clear-btn" title="Clear all history">Clear all</button>
+            <button id="history-close" class="history-close-btn" aria-label="Close">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
+          </div>
+        </div>
+        <div id="history-list" class="history-list">
+          <!-- sessions rendered by JS -->
+        </div>
+        <!-- Message view (shown when session is opened) -->
+        <div id="history-messages" class="history-messages" style="display:none;">
+          <button id="history-back" class="history-back-btn">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+            Back
+          </button>
+          <div id="history-messages-inner" class="history-messages-inner"></div>
+        </div>
+      </div>
+    </div>
+    <script type="module" src="/main.ts"></script>
+  </body>
+</html>

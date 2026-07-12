@@ -1,0 +1,26 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "Capability for the main window",
+  "windows": [
+    "main"
+  ],
+  "permissions": [
+    "core:default",
+    "opener:default",
+    "dialog:default",
+    "fs:default",
+    "fs:read-dirs",
+    "fs:read-files",
+    "fs:read-meta",
+    "fs:write-files",
+    "http:default",
+    {
+      "identifier": "http:default",
+      "allow": [
+        { "url": "https://api.meshapi.ai/*" },
+        { "url": "https://integrate.api.nvidia.com/*" }
+      ]
+    }
+  ]
+}
